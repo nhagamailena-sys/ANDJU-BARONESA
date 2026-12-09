@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANDJU & BARONESA</title>
+<style>
+:root{--purple:#8b35d6;--deep:#100817;--panel:#1b1024;--muted:#c9b8d5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#32134a 0,#100817 48%,#08060b 100%);color:#fff;font:16px system-ui, sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 50px}.hero{text-align:center;padding:18px 0 24px}
+h1{font-size:clamp(2rem,8vw,3.7rem);letter-spacing:.08em;margin:8px 0;background:linear-gradient(90deg,#c58aff,#fff,#a45aff);color:transparent;background-clip:text}
+.sub{color:#d8c6e7}.panel{background:#1b1024dd;border:1px solid #633a7d;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0006}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+.player{padding:14px;border-radius:14px;text-align:center;font-weight:700}.dark{background:#51217c}.baronesa{background:#09090d;border:1px solid #555}
+.small{font-size:.88rem;color:var(--muted)}button,input,select{font:inherit;border-radius:12px;padding:12px;border:1px solid #8154a0}
+button{background:#8c38ca;color:white;font-weight:700;cursor:pointer}button.secondary{background:#281735}button:disabled{opacity:.45;cursor:not-allowed}
+input,select{background:#100817;color:white;width:100%}.big{font-size:1.35rem;font-weight:700}.center{text-align:center}
+.pill{display:inline-block;background:#352044;padding:6px 10px;border-radius:999px;color:#e5cfff;font-size:.8rem}
+#question{font-size:1.25rem;line-height:1.5;margin:18px 0}.hidden{filter:blur(7px);user-select:none}
+#answer{min-height:60px;width:100%;margin:8px 0}#status{color:#d9b8f5;min-height:24px}
+footer{text-align:center;color:#aa98b6;font-size:.8rem;margin-top:24px}
+</style></head>
+<body><main>
+<header class="hero"><div class="pill">SALA DE JOGO • DEMONSTRAÇÃO</div><h1>ANDJU & BARONESA</h1><div class="sub">Joguem. Descubram. Revelem.</div></header>
+<section class="panel">
+ <div class="row"><div class="player dark">ANDJU <div class="small">ROXO</div><div id="darkScore" class="big">0 pontos</div></div><div class="player baronesa">BARONESA <div class="small">PRETO</div><div id="baronesaScore" class="big">0 pontos</div></div></div>
+ <p class="center"><span class="pill" id="levelLabel">Nível 1 de 10</span> <span class="pill" id="roundLabel">Ronda 1 de 15</span></p>
+ <p class="center small">Pontos conjuntos: <strong id="teamScore">0</strong></p>
+ <div class="center"><button id="spin">🎡 Rodar a roleta</button></div>
+ <p class="center big" id="chosen">Quem será escolhida?</p>
+</section>
+<section class="panel">
+ <div class="row"><div><label class="small" for="kind">Escolhe o desafio</label><select id="kind"><option>Verdade</option><option>Consequência</option></select></div><div><label class="small" for="answer">Resposta (fica escondida)</label><input id="answer" placeholder="Escreve aqui a resposta…"></div></div>
+ <div class="center"><p id="question">A roleta vai escolher quem joga primeiro.</p><button id="reveal" class="secondary" disabled>Revelar resposta</button></div>
+ <p id="status" class="center"></p>
+ <div class="row"><button id="complete" disabled>Concluir ronda (+10)</button><button id="next" class="secondary" disabled>Próxima ronda</button></div>
+</section>
+<section class="panel">
+ <h2>Sala privada (demonstração)</h2><p class="small">Nesta versão de teste, o código é apenas ilustrativo e não cria uma sala online partilhada.</p>
+ <div class="row"><input id="roomCode" value="ANDJU-2026" aria-label="Código da sala"><button id="copy" class="secondary">Copiar código</button></div>
+ <p class="small">Para jogar em dois telemóveis com progresso sincronizado, será necessário ligar esta aplicação a um servidor e publicá-la online.</p>
+</section>
+<footer>Protótipo local • O progresso fica guardado apenas neste navegador.</footer>
+</main>
+<script>
+const prompts=[
+["Qual foi a primeira impressão que tiveste da outra?","Conta uma mania tua que quase ninguém conhece.","Qual é uma coisa pequena que te faz sorrir imediatamente?","Que qualidade admiras mais nela?","Qual foi a situação mais embaraçosa que já viveste?","Que música descreve o teu humor hoje?","Qual é o teu talento mais inútil?","Que tipo de mensagem te faz sorrir?","O que gostavas de experimentar pela primeira vez?","Qual é o teu maior vício inofensivo?","Que elogio nunca esqueceste?","Qual seria o vosso encontro divertido ideal?","O que te deixa nervosa de forma engraçada?","Que segredo divertido podes contar?","Diz três palavras que a descrevam."],
+["Que detalhe reparas primeiro numa pessoa?","Qual é a tua forma preferida de receber carinho?","Que hábito teu gostavas que ela conhecesse?","Qual é a tua maior qualidade numa amizade?","Que tipo de surpresa gostas de receber?","Qual foi a tua maior aventura?","Que coisa te deixa imediatamente à vontade?","Que conversa gostavas de ter mais vezes?","Qual é o teu encontro perfeito sem gastar dinheiro?","O que te faz confiar em alguém?","Que gesto simples tem muito significado para ti?","Qual é uma insegurança que já ultrapassaste?","O que te desperta curiosidade nela?","Que pergunta tens vontade de lhe fazer?","Que memória gostavas de criar com ela?"],
+["Quando te sentes verdadeiramente compreendida?","O que é mais difícil dizer em voz alta?","Que medo raramente partilhas?","O que valorizas numa ligação especial?","Como percebes que alguém é importante para ti?","Que parte da tua personalidade poucos conhecem?","O que gostavas que as pessoas entendessem sobre ti?","Quando foi a última vez que te sentiste corajosa?","Que gesto te faz sentir segura?","O que significa intimidade emocional para ti?","Que sonho ainda não contaste a muita gente?","O que te custa pedir?","Que qualidade nela te inspira?","Que momento entre vocês recordas com carinho?","O que gostavas de descobrir sobre ela?"],
+["Já sentiste borboletas ao receber uma mensagem dela?","Que tipo de olhar te deixa sem palavras?","Qual seria uma indireta que gostavas de receber?","Que elogio gostarias de lhe fazer?","O que achas mais encantador nela?","Já releste uma mensagem dela?","Que música escolherias para um momento a duas?","Qual seria o cenário ideal para um encontro?","O que te faz corar?","Preferes tomar a iniciativa ou ser surpreendida?","Que detalhe no sorriso dela te chama a atenção?","Que frase romântica te deixaria sem resposta?","Já imaginaste um encontro com ela?","Que gesto poderia denunciar o teu interesse?","Se pudesses fazer-lhe uma pergunta sem receio, qual seria?"],
+["Ficas curiosa quando ela demora a responder?","O que poderia despertar ciúmes em ti?","Já quiseste perguntar com quem ela estava?","Como reages quando alguém de quem gostas dá atenção a outra pessoa?","Tens medo de interpretar mal os sinais?","Que situação te faria sentir insegura?","Preferes falar dos ciúmes ou escondê-los?","Já sentiste vontade de ser a pessoa especial dela?","O que te faria perceber que és correspondida?","Que sinal dela te deixa a pensar?","O que é mais difícil: esperar ou arriscar?","Já escondeste que estavas com saudades?","Que atitude gostavas que ela tivesse contigo?","O que nunca perguntaste por receio da resposta?","O que gostarias de esclarecer entre vocês?"],
+["Que coisa nunca tiveste coragem de lhe dizer?","Já escreveste uma mensagem e apagaste antes de enviar?","Que sentimento tens tentado compreender?","O que gostavas que ela soubesse sobre o lugar que ocupa na tua vida?","Que verdade tens guardada há algum tempo?","Qual foi a ocasião em que quase te declaraste?","O que te impede de falar abertamente?","Que pergunta te assusta, mas queres fazer?","O que gostavas de ouvir dela?","Que memória tua tem um significado secreto?","O que mudaria se falassem sem medo?","Que palavra descreve o que sentes quando estão juntas?","Qual é a tua maior dúvida sobre vocês?","Que confissão seria difícil, mas libertadora?","Completa: há algo que quero que saibas…"],
+["Que tipo de encontro romântico gostarias de viver?","Preferias um abraço demorado ou mãos dadas?","Que gesto carinhoso gostarias de receber?","Como seria um primeiro beijo perfeito, se ambas o quisessem?","Que lugar escolherias para um passeio a duas?","Que música tocaria num momento romântico vosso?","O que torna um beijo especial para ti?","Que demonstração de carinho te deixa feliz?","Como gostarias que alguém mostrasse que sente a tua falta?","Que plano a duas gostarias de concretizar?","Preferes romance discreto ou demonstrações espontâneas?","Que momento gostarias de repetir com ela?","Que convite gostarias de receber?","O que te faria sentir escolhida?","Descreve um encontro que nunca esquecerias."],
+["Qual é a pergunta mais ousada que gostarias de lhe fazer?","Que atitude dela te deixa especialmente nervosa?","Qual é a tua maior tentação romântica?","Que elogio atrevido, mas respeitoso, lhe farias?","O que gostarias de experimentar num encontro a duas?","Que proximidade te deixa confortável e feliz?","Qual seria a tua iniciativa mais corajosa?","Que fantasia romântica não íntima gostarias de viver?","O que te faz perder a concentração quando ela está perto?","Que verdade sobre a tua atração consegues admitir?","Que desafio de flirt aceitarias fazer agora?","Que pergunta direta tens evitado?","O que gostarias que acontecesse num momento só vosso?","Que gesto teu poderia revelar tudo?","Diz-lhe uma coisa que nunca disseste cara a cara."],
+["O que precisas para confiar o teu coração?","Que receio tens de uma relação?","O que significa ser correspondida?","Como gostarias de resolver um mal-entendido entre vocês?","Que limites são importantes para ti?","O que esperas de uma ligação amorosa?","Que parte de ti queres mostrar mais?","O que te faria sentir aceite sem reservas?","Que futuro gostarias de poder imaginar?","O que é mais importante: coragem ou certeza?","Que compromisso emocional valorizas?","O que gostarias que nunca mudasse entre vocês?","Que verdade sobre ti merece ser conhecida?","O que precisas de ouvir neste momento?","Se falassem de tudo com carinho, por onde começarias?"],
+["O que sentes realmente quando pensas nela?","Há algo que gostarias de confessar hoje?","O que gostarias que acontecesse entre vocês?","Tens vontade de descobrir se o sentimento é recíproco?","Que resposta tens medo de ouvir?","O que mudaria se ambas fossem sinceras?","Que momento gostarias de viver com ela?","O que nunca queres que ela interprete mal?","Se pudesses falar sem medo, o que dirias?","Que lugar gostarias que ela tivesse na tua vida?","O que significa para ti esta ligação?","Que promessa realista gostarias de fazer?","Que pergunta queres que ela te faça?","O que gostarias de revelar antes de terminar?","Completa: a verdade que escondi foi…"]
+];
+let state=JSON.parse(localStorage.getItem("db-game")||'{"level":0,"round":0,"dark":0,"baronesa":0,"team":0,"chosen":""}');
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("db-game",JSON.stringify(state));render()}
+function render(){
+$("darkScore").textContent=state.dark+" pontos";
+$("baronesaScore").textContent=state.baronesa+" pontos";
+$("teamScore").textContent=state.team;
+$("levelLabel").textContent="Nível "+(state.level+1)+" de 10";
+$("roundLabel").textContent="Ronda "+(state.round+1)+" de 15";
+}
+function currentQ(){return prompts[state.level][state.round]}
+$("spin").onclick=()=>{state.chosen=Math.random()<.5?"ANDJU":"BARONESA";$("chosen").textContent="Foi escolhida: "+state.chosen;$("question").textContent=currentQ();$("answer").value="";$("answer").classList.add("hidden");$("reveal").disabled=false;$("complete").disabled=true;$("next").disabled=true;$("status").textContent="A resposta ficará escondida até ser revelada.";};
+$("kind").onchange=()=>{if(!$("chosen").textContent.includes("Foi escolhida"))return;let q=currentQ();$("question").textContent=$("kind").value==="Verdade"?q:["Faz uma declaração de flirt respeitosa em 10 segundos.","Imita a forma como a outra diz olá.","Diz três elogios sinceros olhando para a câmara.","Escolhe uma música e dedica-lha.","Conta uma memória engraçada usando voz dramática."][state.round%5];};
+$("reveal").onclick=()=>{$("answer").classList.remove("hidden");$("status").textContent="Resposta revelada às duas!";$("complete").disabled=false;$("reveal").disabled=true;};
+$("complete").onclick=()=>{if(state.chosen==="ANDJU")state.dark+=10;else state.baronesa+=10;state.team+=10;$("status").textContent="Ronda concluída. Pontos atribuídos!";$("complete").disabled=true;$("next").disabled=false;save()};
+$("next").onclick=()=>{state.round++;if(state.round>=15){state.round=0;if(state.level<9)state.level++;else{$("status").textContent="Chegaram ao final: A VERDADE QUE ESCONDEMOS 💜";$("next").disabled=true;save();return}}$("chosen").textContent="Quem será escolhida?";$("question").textContent="Rodem a roleta para começar a próxima ronda.";$("reveal").disabled=true;$("next").disabled=true;save()};
+$("copy").onclick=()=>{navigator.clipboard?.writeText($("roomCode").value);$("status").textContent="Código copiado (demonstração)."};
+render();
+</script></body></html>
